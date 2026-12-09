@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SAYLOR REKT-O-METER | Terminal de Douleur Latente MSTR</title>
+  
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts : Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Configuration Tailwind -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            terminal: {
+              bg: '#0B0E14',
+              card: '#131822',
+              cardHover: '#181F2C',
+              border: '#232B3A',
+              loss: '#FF3B5C',
+              gain: '#00E676',
+              btc: '#F7931A',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Styles personnalisés pour l'esthétique Terminal & Effets Néon */
+    body {
+      background-color: #0B0E14;
+      color: #E2E8F0;
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(247, 147, 26, 0.04) 0%, transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(255, 59, 92, 0.05) 0%, transparent 45%);
+    }
+
+    /* Effets de lueur néon */
+    .glow-loss {
+      text-shadow: 0 0 25px rgba(255, 59, 92, 0.45);
+    }
+    .glow-gain {
+      text-shadow: 0 0 25px rgba(0, 230, 118, 0.45);
+    }
+    .box-glow-loss {
+      box-shadow: 0 0 30px -10px rgba(255, 59, 92, 0.25);
+    }
+    .box-glow-gain {
+      box-shadow: 0 0 30px -10px rgba(0, 230, 118, 0.25);
+    }
+
+    /* Style personnalisé du slider Range */
+    input[type=range] {
+      -webkit-appearance: none;
+      background: transparent;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 24px;
+      width: 24px;
+      border-radius: 50%;
+      background: #F7931A;
+      border: 3px solid #0B0E14;
+      box-shadow: 0 0 12px rgba(247, 147, 26, 0.8);
+      cursor: pointer;
+      margin-top: -9px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      box-shadow: 0 0 18px rgba(247, 147, 26, 1);
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 6px;
+      cursor: pointer;
+      background: #232B3A;
+      border-radius: 999px;
+    }
+
+    /* Animation Yeux Laser */
+    @keyframes laserPulse {
+      0%, 100% { transform: scale(1); opacity: 0.95; }
+      50% { transform: scale(1.25); opacity: 1; }
+    }
+    .laser-eye {
+      animation: laserPulse 0.8s infinite ease-in-out;
+      filter: drop-shadow(0 0 8px #FF0033) drop-shadow(0 0 16px #FF0033);
+    }
+    .laser-beam {
+      background: linear-gradient(90deg, rgba(255,0,51,0.9) 0%, rgba(255,59,92,0.4) 50%, transparent 100%);
+      filter: blur(1px);
+    }
+
+    /* Masquer les flèches des inputs number */
+    input[type=number]::-webkit-inner-spin-button, 
+    input[type=number]::-webkit-outer-spin-button { 
+      -webkit-appearance: none; 
+      margin: 0; 
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-terminal-btc selection:text-black">
+
+  <!-- Notification Toast (Remplace alert()) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-[#181F2C] border border-terminal-btc/50 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3">
+      <span class="text-xl">📋</span>
+      <span id="toast-message" class="text-sm font-medium">Copié dans le presse-papier !</span>
+    </div>
+  </div>
+
+  <!-- Barre de statut supérieure façon Terminal Bloomberg / FinTwit -->
+  <header class="border-b border-terminal-border bg-[#0B0E14]/90 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Logo & Titre -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-terminal-btc/15 border border-terminal-btc/40 flex items-center justify-center text-terminal-btc font-mono font-extrabold text-xl shadow-inner">
+          ₿
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-mono font-extrabold text-lg sm:text-xl tracking-tight text-white">
+              SAYLOR <span class="text-terminal-loss">REKT-O-METER</span>
+            </h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-terminal-loss/20 text-terminal-loss border border-terminal-loss/30 uppercase tracking-wider">
+              Satire v2.4
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Tracker en temps réel de la douleur latente de Strategy / MicroStrategy</p>
+        </div>
+      </div>
+
+      <!-- Indicateur Cours BTC Live -->
+      <div class="flex items-center gap-3 bg-terminal-card border border-terminal-border px-3.5 py-2 rounded-xl">
+        <div class="flex items-center gap-2">
+          <span id="live-dot" class="w-2.5 h-2.5 rounded-full bg-terminal-gain animate-pulse"></span>
+          <span class="text-xs font-medium text-slate-400 uppercase tracking-wider" id="price-mode-label">BTC Live</span>
+        </div>
+        <div class="font-mono font-bold text-base sm:text-lg text-terminal-btc" id="header-btc-price">
+          Chargement...
+        </div>
+        <button onclick="fetchLiveBtcPrice(true)" title="Actualiser le cours CoinGecko" class="p-1.5 rounded-lg hover:bg-terminal-border text-slate-400 hover:text-white transition-colors">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenu Principal -->
+  <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 sm:py-8 space-y-6">
+
+    <!-- SECTION 1 : HERO CARD (PnL Latent Géant) -->
+    <section id="hero-card" class="bg-terminal-card border border-terminal-border rounded-2xl p-6 sm:p-8 transition-all duration-300 box-glow-loss relative overflow-hidden">
+      <!-- Filigrane décoratif -->
+      <div class="absolute -right-6 -top-8 text-[140px] font-mono font-black text-white/[0.02] select-none pointer-events-none">
+        MSTR
+      </div>
+
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-widest text-slate-400 block mb-1">
+            Résultat Latent Actuel (Unrealized PnL)
+          </span>
+          <div class="flex flex-wrap items-center gap-3">
+            <!-- Badge Statut Humoristique -->
+            <span id="status-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-terminal-loss/15 text-terminal-loss border border-terminal-loss/30">
+              <span>😰</span>
+              <span id="status-text">Sueurs froides à Tysons Corner</span>
+            </span>
+            <span id="sim-warning-badge" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-mono font-semibold bg-terminal-btc/20 text-terminal-btc border border-terminal-btc/40">
+              🎛️ MODE SIMULATION
+            </span>
+          </div>
+        </div>
+
+        <!-- Mini Résumé Valorisation vs Coût -->
+        <div class="flex gap-4 sm:gap-6 bg-[#0B0E14]/60 border border-terminal-border/80 px-4 py-3 rounded-xl">
+          <div>
+            <div class="text-[11px] text-slate-400 uppercase font-medium">Coût d'achat total</div>
+            <div id="total-cost-display" class="font-mono font-bold text-sm sm:text-base text-slate-200">36 250 000 000 $</div>
+          </div>
+          <div class="w-px bg-terminal-border"></div>
+          <div>
+            <div class="text-[11px] text-slate-400 uppercase font-medium">Valeur du Stack</div>
+            <div id="current-value-display" class="font-mono font-bold text-sm sm:text-base text-white">32 250 000 000 $</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chiffre Géant du PnL -->
+      <div class="my-4 sm:my-6">
+        <div id="pnl-dollar" class="font-mono font-extrabold text-4xl sm:text-6xl lg:text-7xl tracking-tight text-terminal-loss glow-loss break-words">
+          - 4 000 000 000 $
+        </div>
+        <div class="mt-3 flex flex-wrap items-center gap-3">
+          <span id="pnl-percent" class="font-mono font-bold text-xl sm:text-2xl px-3 py-1 rounded-lg bg-terminal-loss/15 text-terminal-loss">
+            -11,03 %
+          </span>
+          <span id="pnl-subtext" class="text-sm text-slate-400">
+            Soit environ <strong id="pnl-per-second" class="text-slate-200 font-mono">126 $</strong> partis en fumée chaque seconde depuis le sommet.
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2 : ORDRE DE GRANDEUR ABSURDE (Le cœur de l'idée) -->
+    <section class="bg-gradient-to-br from-[#161C28] to-[#11151E] border border-terminal-btc/40 rounded-2xl p-6 sm:p-7 shadow-xl relative">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">⚖️</span>
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">
+              Équivalent dans le monde réel
+            </h2>
+            <p class="text-xs text-slate-400">
+              Pour aider ton cerveau à visualiser cette montagne d'argent <span id="absurd-context-verb">évaporée</span>
+            </p>
+          </div>
+        </div>
+
+        <button onclick="cycleEquivalence()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-terminal-btc hover:bg-amber-500 text-black font-bold text-xs sm:text-sm transition-all active:scale-95 shadow-lg shadow-terminal-btc/20 cursor-pointer">
+          <span>Autre comparaison débile</span>
+          <span class="text-base">🔄</span>
+        </button>
+      </div>
+
+      <!-- Carte d'affichage de l'équivalence -->
+      <div class="bg-[#0B0E14]/90 border border-terminal-border rounded-xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center gap-5">
+        <div id="absurd-emoji" class="text-4xl sm:text-5xl bg-terminal-card border border-terminal-border w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center shrink-0 shadow-inner">
+          🏛️
+        </div>
+        <div class="space-y-1.5 flex-grow">
+          <div class="inline-block px-2.5 py-0.5 rounded text-[11px] font-mono font-semibold bg-white/5 text-slate-300 border border-white/10" id="absurd-tier-label">
+            Palier : 2 Md$ à 5 Md$
+          </div>
+          <h3 id="absurd-title" class="text-xl sm:text-2xl font-extrabold text-white leading-snug">
+            Le PIB annuel de la Sierra Leone
+          </h3>
+          <p id="absurd-desc" class="text-sm text-slate-400 leading-relaxed">
+            L'intégralité de la richesse produite par 8,5 millions d'habitants pendant une année complète.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3 : SIMULATEUR DE CRASH / PUMP + PARAMÈTRES STACK MSTR -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <!-- Simulateur BTC (7 colonnes) -->
+      <section class="lg:col-span-7 bg-terminal-card border border-terminal-border rounded-2xl p-6 flex flex-col justify-between">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2">
+              <i data-lucide="sliders" class="w-5 h-5 text-terminal-btc"></i>
+              <h2 class="font-bold text-base sm:text-lg text-white">Simulateur de Crash / Pump BTC</h2>
+            </div>
+            <button id="reset-live-btn" onclick="resetToLivePrice()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-terminal-border hover:bg-slate-700 text-slate-200 transition-colors cursor-pointer">
+              <i data-lucide="radio" class="w-3.5 h-3.5 text-terminal-gain"></i>
+              <span>Revenir au prix Live</span>
+            </button>
+          </div>
+
+          <p class="text-xs text-slate-400 mb-6">
+            Fais glisser le curseur pour simuler un krach boursier ou un miracle divin sur le cours du Bitcoin.
+          </p>
+
+          <!-- Valeur actuelle du slider -->
+          <div class="flex items-baseline justify-between mb-3">
+            <span class="text-xs font-mono text-slate-400">Cours BTC simulé :</span>
+            <span id="slider-btc-display" class="font-mono font-extrabold text-2xl sm:text-3xl text-terminal-btc">
+              64 500 $
+            </span>
+          </div>
+
+          <!-- Slider Range -->
+          <div class="py-3">
+            <input type="range" id="btc-slider" min="15000" max="150000" step="250" value="64500" class="w-full">
+            <div class="flex justify-between text-[11px] font-mono text-slate-500 mt-2">
+              <span>15 000 $ (Capitulation)</span>
+              <span id="breakeven-marker" class="text-slate-400">PRU: 72 500 $</span>
+              <span>150 000 $ (Citadelle)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Boutons de scénarios rapides -->
+        <div class="mt-6 pt-4 border-t border-terminal-border">
+          <span class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold block mb-2.5">Scénarios rapides FinTwit :</span>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button onclick="setSimulatedPrice(22000)" class="px-2.5 py-2 rounded-lg bg-[#0B0E14] hover:bg-terminal-loss/20 border border-terminal-border hover:border-terminal-loss/50 text-xs font-mono text-slate-300 transition-all cursor-pointer">
+              💀 22k$ (2022)
+            </button>
+            <button onclick="setSimulatedPrice(45000)" class="px-2.5 py-2 rounded-lg bg-[#0B0E14] hover:bg-terminal-loss/20 border border-terminal-border hover:border-terminal-loss/50 text-xs font-mono text-slate-300 transition-all cursor-pointer">
+              🩸 45k$ (Purge)
+            </button>
+            <button onclick="setSimulatedPrice(null, true)" class="px-2.5 py-2 rounded-lg bg-[#0B0E14] hover:bg-white/10 border border-terminal-border text-xs font-mono text-slate-300 transition-all cursor-pointer">
+              ⚖️ Seuil PRU
+            </button>
+            <button onclick="setSimulatedPrice(125000)" class="px-2.5 py-2 rounded-lg bg-[#0B0E14] hover:bg-terminal-gain/20 border border-terminal-border hover:border-terminal-gain/50 text-xs font-mono text-slate-300 transition-all cursor-pointer">
+              🚀 125k$ (Génie)
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Paramètres du Stack MSTR (5 colonnes) -->
+      <section class="lg:col-span-5 bg-terminal-card border border-terminal-border rounded-2xl p-6 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <i data-lucide="database" class="w-5 h-5 text-slate-400"></i>
+              <h2 class="font-bold text-base sm:text-lg text-white">Le Stack de Saylor</h2>
+            </div>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-white/5 text-slate-400">Éditable</span>
+          </div>
+          
+          <p class="text-xs text-slate-400 mb-5">
+            Mets à jour ces chiffres chaque lundi matin après le traditionnel tweet d'achat au sommet de Michael.
+          </p>
+
+          <div class="space-y-4">
+            <!-- Input Quantité BTC -->
+            <div>
+              <label for="btc-holdings" class="block text-xs font-medium text-slate-300 mb-1.5">
+                Quantité de BTC détenus par Strategy
+              </label>
+              <div class="relative">
+                <input type="number" id="btc-holdings" value="500000" min="1" step="100"
+                  class="w-full bg-[#0B0E14] border border-terminal-border focus:border-terminal-btc rounded-xl px-4 py-2.5 font-mono font-bold text-white outline-none transition-colors">
+                <span class="absolute right-3.5 top-2.5 font-mono text-xs font-bold text-terminal-btc">BTC</span>
+              </div>
+            </div>
+
+            <!-- Input Prix Moyen (PRU) -->
+            <div>
+              <label for="btc-avg-price" class="block text-xs font-medium text-slate-300 mb-1.5">
+                Prix moyen d'achat (PRU)
+              </label>
+              <div class="relative">
+                <input type="number" id="btc-avg-price" value="72500" min="1" step="100"
+                  class="w-full bg-[#0B0E14] border border-terminal-border focus:border-terminal-btc rounded-xl px-4 py-2.5 font-mono font-bold text-white outline-none transition-colors">
+                <span class="absolute right-3.5 top-2.5 font-mono text-xs font-bold text-slate-400">USD</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-terminal-border flex items-center justify-between text-xs">
+          <span class="text-slate-400">Part de l'offre totale (21M) :</span>
+          <span id="supply-share" class="font-mono font-bold text-terminal-btc">2,38 %</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- SECTION 4 : TOUCHE SATIRIQUE X / FINTWIT & GÉNÉRATEUR DE CITATIONS -->
+    <section class="bg-terminal-card border border-terminal-border rounded-2xl p-6 sm:p-7">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        
+        <!-- Avatar Saylor + Citation -->
+        <div class="flex items-start sm:items-center gap-4 sm:gap-5 flex-grow">
+          <!-- Avatar SVG Stylisé de Michael Saylor avec Yeux Laser activables -->
+          <div class="relative shrink-0">
+            <div id="saylor-avatar-box" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-b from-slate-700 to-slate-900 border-2 border-terminal-border flex items-center justify-center overflow-hidden relative transition-all duration-300">
+              <!-- Portrait Vectoriel Minimaliste -->
+              <svg viewBox="0 0 100 100" class="w-full h-full">
+                <!-- Costume & Cravate orange -->
+                <path d="M15 100 C15 75, 85 75, 85 100 Z" fill="#1E293B"/>
+                <polygon points="45,78 55,78 50,98" fill="#F7931A"/>
+                <!-- Visage -->
+                <ellipse cx="50" cy="48" rx="22" ry="26" fill="#E2B49A"/>
+                <!-- Cheveux gris argentés -->
+                <path d="M28 42 C26 20, 74 20, 72 42 C70 28, 30 28, 28 42 Z" fill="#CBD5E1"/>
+                <!-- Lunettes -->
+                <rect x="33" y="42" width="14" height="9" rx="2" fill="none" stroke="#0F172A" stroke-width="2.5"/>
+                <rect x="53" y="42" width="14" height="9" rx="2" fill="none" stroke="#0F172A" stroke-width="2.5"/>
+                <line x1="47" y1="46" x2="53" y2="46" stroke="#0F172A" stroke-width="2.5"/>
+                <!-- Yeux normaux -->
+                <circle cx="40" cy="46.5" r="2" fill="#0F172A"/>
+                <circle cx="60" cy="46.5" r="2" fill="#0F172A"/>
+                <!-- Sourire confiant -->
+                <path d="M42 61 Q50 66 58 61" fill="none" stroke="#7C2D12" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+
+              <!-- Overlay Yeux Laser (caché par défaut) -->
+              <div id="laser-overlay" class="hidden absolute inset-0 pointer-events-none">
+                <div class="laser-eye absolute w-3.5 h-3.5 rounded-full bg-red-500" style="top: 41%; left: 33%;"></div>
+                <div class="laser-eye absolute w-3.5 h-3.5 rounded-full bg-red-500" style="top: 41%; left: 53%;"></div>
+                <div class="laser-beam absolute h-1.5 w-full" style="top: 45%; left: 38%;"></div>
+                <div class="laser-beam absolute h-1.5 w-full" style="top: 45%; left: 58%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bloc Citation -->
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-sm text-white">Michael Saylor (Parodie)</span>
+              <span class="text-xs text-slate-400 font-mono">@saylor · FinTwit</span>
+            </div>
+            <blockquote id="saylor-quote" class="text-base sm:text-lg font-medium italic text-slate-200 leading-snug">
+              « La volatilité est de la vitalité. Si vous ne comprenez pas pourquoi perdre 4 milliards est haussier, je n'ai pas le temps de vous l'expliquer. »
+            </blockquote>
+          </div>
+        </div>
+
+        <!-- Boutons d'action X / Satire -->
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 w-full md:w-auto shrink-0">
+          <button onclick="nextQuote()" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#0B0E14] hover:bg-terminal-border border border-terminal-border text-xs font-semibold text-slate-200 transition-colors cursor-pointer">
+            <span>💬 Autre excuse</span>
+          </button>
+
+          <button id="laser-btn" onclick="toggleLaserEyes()" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#0B0E14] hover:bg-red-950/50 border border-terminal-border text-xs font-semibold text-slate-200 transition-all cursor-pointer">
+            <span>🔴_🔴 Yeux Laser</span>
+          </button>
+
+          <button onclick="copyTweetToClipboard()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-200 text-black font-bold text-xs transition-all active:scale-95 cursor-pointer">
+            <span>𝕏 Copier le post pour X</span>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-terminal-border py-5 text-center text-xs text-slate-500">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <p>Outil satirique à but purement humoristique. Ceci n'est pas un conseil en investissement (ni une incitation à acheter le top).</p>
+      <p class="font-mono">Source prix : CoinGecko API</p>
+    </div>
+  </footer>
+
+  <!-- LOGIQUE JAVASCRIPT -->
+  <script>
+    // ==========================================
+    // 1. ÉTAT GLOBAL DE L'APPLICATION
+    // ==========================================
+    const state = {
+      liveBtcPrice: 64500,       // Prix récupéré via CoinGecko (repli: 64 500 $)
+      currentBtcPrice: 64500,    // Prix actuellement utilisé (Live ou Simulé)
+      isSimulated: false,        // Indicateur mode simulation
+      holdings: 500000,          // Quantité de BTC détenus par MSTR
+      avgPrice: 72500,           // Prix moyen d'achat (PRU)
+      currentTierIndex: -1,      // Palier d'équivalence actuel
+      equivalenceOffset: 0,      // Index de rotation dans le palier
+      quoteIndex: 0,             // Index de citation Saylor
+      laserEyes: false           // État du mode Yeux Laser
+    };
+
+    // ==========================================
+    // 2. BASE DE DONNÉES HUMORISTIQUE (Paliers & Citations)
+    // ==========================================
+    const equivalenceTiers = [
+      {
+        max: 500_000_000, // < 500 M$
+        label: "Palier : Moins de 500 M$ (Argent de poche)",
+        items: [
+          { emoji: "⚽", title: "2 fois le transfert de Neymar Jr. au PSG", desc: "De quoi recruter deux stars brésiliennes pour jouer au five le dimanche matin." },
+          { emoji: "🏙️", title: "Le budget annuel d'une ville de 250 000 habitants", desc: "Écoles, voirie, piscines municipales et illuminations de Noël comprises." },
+          { emoji: "🛥️", title: "Un méga-yacht de 120 mètres avec héliport", desc: "Mais sans le plein de carburant pour traverser l'Atlantique." },
+          { emoji: "🎬", title: "Le budget de production de 'Avatar : La Voie de l'Eau'", desc: "Sauf qu'ici, les effets spéciaux sont tous en rouge sur TradingView." }
+        ]
+      },
+      {
+        max: 2_000_000_000, // 500 M$ à 2 Md$
+        label: "Palier : 500 M$ à 2 Md$ (Ça commence à piquer)",
+        items: [
+          { emoji: "🎭", title: "Le budget annuel du Ministère de la Culture", desc: "De quoi financer tous les musées, théâtres et festivals de France pendant un an." },
+          { emoji: "🌉", title: "3 Viaducs de Millau tout neufs", desc: "Trois ouvrages d'art records enjambant le Tarn, partis dans la blockchain." },
+          { emoji: "🚀", title: "Environ 20 lancements de fusées Falcon 9", desc: "Saylor a envoyé son bilan en orbite, mais sans booster réutilisable." },
+          { emoji: "🏰", title: "Le coût de reconstruction de Notre-Dame de Paris (x2)", desc: "De quoi restaurer deux cathédrales gothiques complètes." }
+        ]
+      },
+      {
+        max: 5_000_000_000, // 2 Md$ à 5 Md$
+        label: "Palier : 2 Md$ à 5 Md$ (Hémorragie sévère)",
+        items: [
+          { emoji: "🌍", title: "Le PIB annuel complet de la Sierra Leone", desc: "L'intégralité de la richesse produite par 8,5 millions d'habitants en un an." },
+          { emoji: "⚓", title: "1 porte-avions nucléaire de nouvelle génération", desc: "Une base aérienne flottante de 75 000 tonnes disparue en un clic." },
+          { emoji: "🏟️", title: "La construction de 4 Stades de France", desc: "Idéal pour accueillir la Coupe du Monde des liquidations." },
+          { emoji: "🎬", title: "Le rachat de Lucasfilm (Star Wars) par Disney", desc: "Que la Force soit avec les actionnaires de MSTR." }
+        ]
+      },
+      {
+        max: 10_000_000_000, // 5 Md$ à 10 Md$
+        label: "Palier : 5 Md$ à 10 Md$ (Risée de FinTwit)",
+        items: [
+          { emoji: "⚖️", title: "Le budget annuel du Ministère de la Justice", desc: "Tribunaux, magistrats et prisons : tout le système judiciaire français sur un an." },
+          { emoji: "🦄", title: "La valorisation d'une belle licorne du CAC 40", desc: "Une entreprise entière du Next40 partie en fumée latente." },
+          { emoji: "🏅", title: "Le budget total des Jeux Olympiques de Paris 2024", desc: "Cérémonie sur la Seine et médailles incluses." },
+          { emoji: "🛰️", title: "Le coût complet du télescope spatial James Webb", desc: "Capable de voir le Big Bang, mais toujours pas le point d'équilibre de Saylor." }
+        ]
+      },
+      {
+        max: 20_000_000_000, // 10 Md$ à 20 Md$
+        label: "Palier : 10 Md$ à 20 Md$ (Cratère Macroéconomique)",
+        items: [
+          { emoji: "🧑‍🚀", title: "Le budget annuel complet de la NASA", desc: "Exploration de Mars, station spatiale et satellites : tout y passe." },
+          { emoji: "🇯🇲", title: "Le PIB annuel de la Jamaïque", desc: "Toute l'économie jamaïcaine évaporée sur une bougie rouge hebdomadaire." },
+          { emoji: "🎮", title: "Plus de 25 millions de consoles PS5", desc: "De quoi offrir une PlayStation à chaque foyer français." },
+          { emoji: "🚄", title: "Deux lignes TGV complètes à travers la France", desc: "Rails, gares et rames à grande vitesse comprises." }
+        ]
+      },
+      {
+        max: 40_000_000_000, // 20 Md$ à 40 Md$
+        label: "Palier : 20 Md$ à 40 Md$ (Cataclysme Financier)",
+        items: [
+          { emoji: "🌋", title: "Le PIB annuel de l'Islande", desc: "Geysers, volcans et pêcheries : tout le pays tient dans cette perte." },
+          { emoji: "🎒", title: "Un tiers du budget de l'Éducation Nationale", desc: "Le salaire annuel de centaines de milliers d'enseignants." },
+          { emoji: "✈️", title: "Une flotte de 250 Airbus A320neo", desc: "De quoi créer la plus grande compagnie aérienne d'Europe." },
+          { emoji: "🏥", title: "La construction de 40 grands hôpitaux universitaires", desc: "Ironiquement, les actionnaires auraient bien besoin d'un service de cardiologie." }
+        ]
+      },
+      {
+        max: Infinity, // > 40 Md$
+        label: "Palier : Plus de 40 Md$ (Légende Absolue)",
+        items: [
+          { emoji: "🐦", title: "Le rachat de Twitter par Elon Musk (44 Md$)", desc: "Saylor a réussi à brûler l'équivalent d'un réseau social mondial entier." },
+          { emoji: "🇱🇺", title: "Presque tout le PIB annuel du Luxembourg", desc: "Un pays entier de banquiers en sueur devant le graphique MSTR." },
+          { emoji: "☢️", title: "Le budget annuel de la Défense française", desc: "Sous-marins nucléaires, Rafale et porte-avions réunis." },
+          { emoji: "🌕", title: "Le programme Apollo ajusté de l'inflation", desc: "Assez d'argent pour envoyer des hommes sur la Lune, mais le cours reste au sous-sol." }
+        ]
+      }
+    ];
+
+    const saylorQuotes = [
+      "« La volatilité est de la vitalité. Si vous ne comprenez pas pourquoi perdre des milliards est haussier, je n'ai pas le temps de vous l'expliquer. »",
+      "« Il n'y a pas de second choix. Vendez votre chaise, hypothéquez votre chien et achetez du Bitcoin. »",
+      "« Le Bitcoin est un essaim de cyber-frelons servant la déesse de la sagesse, se nourrissant du feu de la vérité... et de mon levier. »",
+      "« J'achèterai le top pour toujours. Si le prix baisse, c'est juste une promotion divine pour diluer nos actionnaires lundi matin. »",
+      "« Ce n'est pas une perte tant que vous n'avez pas vendu. Et je ne vendrai jamais, même en 2140. »",
+      "« L'argent fiat est un glaçon qui fond. Mon portefeuille, lui, est directement plongé dans un volcan actif. »"
+    ];
+
+    // ==========================================
+    // 3. UTILITAIRES DE FORMATAGE
+    // ==========================================
+    function formatUSD(amount, showSign = false) {
+      const absVal = Math.round(Math.abs(amount));
+      const formatted = absVal.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+      if (!showSign) return `${formatted} $`;
+      const sign = amount < 0 ? "- " : (amount > 0 ? "+ " : "");
+      return `${sign}${formatted} $`;
+    }
+
+    function formatPercent(pct) {
+      const sign = pct > 0 ? "+" : "";
+      return `${sign}${pct.toFixed(2).replace('.', ',')} %`;
+    }
+
+    // ==========================================
+    // 4. RÉCUPÉRATION PRIX LIVE (COINGECKO)
+    // ==========================================
+    async function fetchLiveBtcPrice(showNotification = false) {
+      const headerPriceEl = document.getElementById('header-btc-price');
+      try {
+        const response = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd');
+        if (!response.ok) throw new Error('Erreur réseau CoinGecko');
+        const data = await response.json();
+        
+        if (data && data.bitcoin && data.bitcoin.usd) {
+          state.liveBtcPrice = Math.round(data.bitcoin.usd);
+          if (!state.isSimulated) {
+            state.currentBtcPrice = state.liveBtcPrice;
+            document.getElementById('btc-slider').value = Math.min(150000, Math.max(15000, state.liveBtcPrice));
+          }
+          headerPriceEl.textContent = formatUSD(state.liveBtcPrice);
+          updateUI();
+          if (showNotification) showToast(`Prix BTC actualisé : ${formatUSD(state.liveBtcPrice)}`);
+        }
+      } catch (error) {
+        console.warn("API CoinGecko indisponible, utilisation de la valeur de repli :", error);
+        headerPriceEl.textContent = `${formatUSD(state.liveBtcPrice)} (Repli)`;
+        if (!state.isSimulated) {
+          state.currentBtcPrice = state.liveBtcPrice;
+        }
+        updateUI();
+        if (showNotification) showToast("API CoinGecko limitée — Valeur de repli active");
+      }
+    }
+
+    // ==========================================
+    // 5. CALCULS ET MISE À JOUR DE L'INTERFACE
+    // ==========================================
+    function getHumorStatus(pnl, pnlPercent) {
+      if (pnl > 0) {
+        return {
+          emoji: "🚀",
+          text: pnlPercent > 25 ? "Génie incompris : Saylor avait raison" : "Miracle : Saylor est dans le vert",
+          isGain: true
+        };
+      }
+      const absPnl = Math.abs(pnl);
+      if (absPnl === 0) {
+        return { emoji: "😐", text: "Équilibre parfait (Pour l'instant)", isGain: true };
+      } else if (absPnl < 1_000_000_000) {
+        return { emoji: "🩹", text: "Égratignure (Juste un lundi normal)", isGain: false };
+      } else if (absPnl < 5_000_000_000) {
+        return { emoji: "😰", text: "Sueurs froides à Tysons Corner", isGain: false };
+      } else if (absPnl < 12_000_000_000) {
+        return { emoji: "📞", text: "Appel de marge psychologique", isGain: false };
+      } else if (absPnl < 25_000_000_000) {
+        return { emoji: "🤡", text: "Risée officielle de FinTwit", isGain: false };
+      } else {
+        return { emoji: "☄️", text: "Cratère macroéconomique historique", isGain: false };
+      }
+    }
+
+    function updateEquivalence(absPnl) {
+      // Trouver le palier correspondant
+      let tierIdx = equivalenceTiers.findIndex(t => absPnl < t.max);
+      if (tierIdx === -1) tierIdx = equivalenceTiers.length - 1;
+
+      // Si on change de palier, on remet l'offset à 0
+      if (tierIdx !== state.currentTierIndex) {
+        state.currentTierIndex = tierIdx;
+        state.equivalenceOffset = 0;
+      }
+
+      const tier = equivalenceTiers[tierIdx];
+      const item = tier.items[state.equivalenceOffset % tier.items.length];
+
+      document.getElementById('absurd-tier-label').textContent = tier.label;
+      document.getElementById('absurd-emoji').textContent = item.emoji;
+      document.getElementById('absurd-title').textContent = item.title;
+      document.getElementById('absurd-desc').textContent = item.desc;
+    }
+
+    function updateUI() {
+      // Calculs financiers
+      const totalCost = state.holdings * state.avgPrice;
+      const currentValue = state.holdings * state.currentBtcPrice;
+      const pnl = currentValue - totalCost;
+      const pnlPercent = totalCost > 0 ? (pnl / totalCost) * 100 : 0;
+      const isGain = pnl >= 0;
+
+      // Mise à jour en-tête & slider
+      document.getElementById('slider-btc-display').textContent = formatUSD(state.currentBtcPrice);
+      document.getElementById('breakeven-marker').textContent = `PRU: ${formatUSD(state.avgPrice)}`;
+      document.getElementById('total-cost-display').textContent = formatUSD(totalCost);
+      document.getElementById('current-value-display').textContent = formatUSD(currentValue);
+
+      // Part de l'offre maximale de 21M BTC
+      const supplyPct = (state.holdings / 21_000_000) * 100;
+      document.getElementById('supply-share').textContent = `${supplyPct.toFixed(2).replace('.', ',')} %`;
+
+      // Badges Mode Simulation vs Live
+      const simBadge = document.getElementById('sim-warning-badge');
+      const liveDot = document.getElementById('live-dot');
+      const modeLabel = document.getElementById('price-mode-label');
+
+      if (state.isSimulated) {
+        simBadge.classList.remove('hidden');
+        liveDot.classList.remove('bg-terminal-gain');
+        liveDot.classList.add('bg-terminal-btc');
+        modeLabel.textContent = "BTC Réel";
+      } else {
+        simBadge.classList.add('hidden');
+        liveDot.classList.remove('bg-terminal-btc');
+        liveDot.classList.add('bg-terminal-gain');
+        modeLabel.textContent = "BTC Live";
+      }
+
+      // Mise à jour Hero Card (Couleurs Rouge Néon vs Vert Néon)
+      const heroCard = document.getElementById('hero-card');
+      const pnlDollarEl = document.getElementById('pnl-dollar');
+      const pnlPercentEl = document.getElementById('pnl-percent');
+      const statusBadge = document.getElementById('status-badge');
+      const statusInfo = getHumorStatus(pnl, pnlPercent);
+
+      pnlDollarEl.textContent = formatUSD(pnl, true);
+      pnlPercentEl.textContent = formatPercent(pnlPercent);
+      statusBadge.innerHTML = `<span>${statusInfo.emoji}</span><span>${statusInfo.text}</span>`;
+
+      if (isGain) {
+        heroCard.classList.remove('box-glow-loss');
+        heroCard.classList.add('box-glow-gain');
+        
+        pnlDollarEl.classList.remove('text-terminal-loss', 'glow-loss');
+        pnlDollarEl.classList.add('text-terminal-gain', 'glow-gain');
+
+        pnlPercentEl.classList.remove('bg-terminal-loss/15', 'text-terminal-loss');
+        pnlPercentEl.classList.add('bg-terminal-gain/15', 'text-terminal-gain');
+
+        statusBadge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-terminal-gain/15 text-terminal-gain border border-terminal-gain/30";
+        document.getElementById('absurd-context-verb').textContent = "générée en plus";
+        document.getElementById('pnl-subtext').innerHTML = `Miracle comptable : Saylor peut tweeter avec ses yeux laser sans trembler.`;
+      } else {
+        heroCard.classList.remove('box-glow-gain');
+        heroCard.classList.add('box-glow-loss');
+
+        pnlDollarEl.classList.remove('text-terminal-gain', 'glow-gain');
+        pnlDollarEl.classList.add('text-terminal-loss', 'glow-loss');
+
+        pnlPercentEl.classList.remove('bg-terminal-gain/15', 'text-terminal-gain');
+        pnlPercentEl.classList.add('bg-terminal-loss/15', 'text-terminal-loss');
+
+        statusBadge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-terminal-loss/15 text-terminal-loss border border-terminal-loss/30";
+        document.getElementById('absurd-context-verb').textContent = "évaporée";
+        
+        // Calcul humoristique par seconde (basé sur ~1 an)
+        const perSec = Math.max(1, Math.round(Math.abs(pnl) / 31_536_000));
+        document.getElementById('pnl-subtext').innerHTML = `Soit l'équivalent de <strong class="text-slate-200 font-mono">${formatUSD(perSec)}</strong> évaporés chaque seconde sur un an.`;
+      }
+
+      // Mise à jour de l'ordre de grandeur absurde
+      updateEquivalence(Math.abs(pnl));
+    }
+
+    // ==========================================
+    // 6. INTERACTIONS UTILISATEUR
+    // ==========================================
+    function cycleEquivalence() {
+      state.equivalenceOffset += 1;
+      const totalCost = state.holdings * state.avgPrice;
+      const currentValue = state.holdings * state.currentBtcPrice;
+      updateEquivalence(Math.abs(currentValue - totalCost));
+    }
+
+    function setSimulatedPrice(price, useBreakeven = false) {
+      const targetPrice = useBreakeven ? state.avgPrice : price;
+      state.isSimulated = true;
+      state.currentBtcPrice = targetPrice;
+      document.getElementById('btc-slider').value = Math.min(150000, Math.max(15000, targetPrice));
+      updateUI();
+    }
+
+    function resetToLivePrice() {
+      state.isSimulated = false;
+      state.currentBtcPrice = state.liveBtcPrice;
+      document.getElementById('btc-slider').value = Math.min(150000, Math.max(15000, state.liveBtcPrice));
+      updateUI();
+      showToast("Retour au cours Bitcoin en direct");
+    }
+
+    function nextQuote() {
+      state.quoteIndex = (state.quoteIndex + 1) % saylorQuotes.length;
+      document.getElementById('saylor-quote').textContent = saylorQuotes[state.quoteIndex];
+    }
+
+    function toggleLaserEyes() {
+      state.laserEyes = !state.laserEyes;
+      const overlay = document.getElementById('laser-overlay');
+      const avatarBox = document.getElementById('saylor-avatar-box');
+      const btn = document.getElementById('laser-btn');
+
+      if (state.laserEyes) {
+        overlay.classList.remove('hidden');
+        avatarBox.classList.add('border-red-500', 'shadow-lg', 'shadow-red-500/40');
+        btn.classList.add('border-red-500', 'text-red-400', 'bg-red-950/40');
+      } else {
+        overlay.classList.add('hidden');
+        avatarBox.classList.remove('border-red-500', 'shadow-lg', 'shadow-red-500/40');
+        btn.classList.remove('border-red-500', 'text-red-400', 'bg-red-950/40');
+      }
+    }
+
+    // Copie compatibilité iFrame via execCommand('copy')
+    function copyTweetToClipboard() {
+      const totalCost = state.holdings * state.avgPrice;
+      const currentValue = state.holdings * state.currentBtcPrice;
+      const pnl = currentValue - totalCost;
+      const pnlPercent = totalCost > 0 ? (pnl / totalCost) * 100 : 0;
+      const absurdTitle = document.getElementById('absurd-title').textContent;
+      const absEmoji = document.getElementById('absurd-emoji').textContent;
+
+      const tweetText = pnl < 0
+        ? `🚨 SAYLOR REKT-O-METER\n\nAvec un BTC à ${formatUSD(state.currentBtcPrice)}, Strategy (@saylor) affiche une perte latente de ${formatUSD(pnl, true)} (${formatPercent(pnlPercent)}) sur ses ${state.holdings.toLocaleString('fr-FR')} BTC.\n\n${absEmoji} Équivalent réel : ${absurdTitle}.\n\n"La volatilité est de la vitalité." 🟠📉`
+        : `🚀 MIRACLE SUR FINTWIT\n\nAvec un BTC à ${formatUSD(state.currentBtcPrice)}, Michael Saylor est enfin dans le vert : ${formatUSD(pnl, true)} (${formatPercent(pnlPercent)}) de gain latent !\n\n${absEmoji} Équivalent : ${absurdTitle}.\n\nActivez les yeux laser 🔴_🔴`;
+
+      const textArea = document.createElement("textarea");
+      textArea.value = tweetText;
+      textArea.style.position = "fixed";
+      textArea.style.left = "-9999px";
+      document.body.appendChild(textArea);
+      textArea.select();
+      
+      try {
+        document.execCommand('copy');
+        showToast("Post X copié ! Prêt à coller sur FinTwit 𝕏");
+      } catch (err) {
+        showToast("Impossible de copier automatiquement");
+      }
+      document.body.removeChild(textArea);
+    }
+
+    let toastTimeout;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3000);
+    }
+
+    // ==========================================
+    // 7. ÉCOUTEURS D'ÉVÉNEMENTS & INITIALISATION
+    // ==========================================
+    document.getElementById('btc-slider').addEventListener('input', (e) => {
+      state.isSimulated = true;
+      state.currentBtcPrice = Number(e.target.value);
+      updateUI();
+    });
+
+    document.getElementById('btc-holdings').addEventListener('input', (e) => {
+      const val = Number(e.target.value);
+      state.holdings = val >= 0 ? val : 0;
+      updateUI();
+    });
+
+    document.getElementById('btc-avg-price').addEventListener('input', (e) => {
+      const val = Number(e.target.value);
+      state.avgPrice = val >= 0 ? val : 0;
+      updateUI();
+    });
+
+    // Initialisation au chargement
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      updateUI();
+      fetchLiveBtcPrice(false);
+    });
+  </script>
+</body>
+</html>
